@@ -12,414 +12,790 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#eef2ff;color:#222}
-header{background:#1877f2;color:white;text-align:center;padding:22px}
-main{max-width:650px;margin:auto;padding:15px}
-.card{background:white;padding:20px;border-radius:15px;margin:15px 0;box-shadow:0 3px 12px #0001}
-input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{background:#1877f2;color:white;border:0;padding:13px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin:5px 0}
-button:disabled{opacity:.5}
+body{margin:0;background:#f1f4fb;color:#202435;font-family:Arial,sans-serif}
+header{background:#1769e0;color:white;text-align:center;padding:16px}
+header h1{margin:0 0 5px}
+main{max-width:680px;margin:auto;padding:12px}
+.card{background:white;padding:16px;border-radius:15px;margin:12px 0;box-shadow:0 3px 12px #00000010}
+input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #d3d8e2;border-radius:9px;font-size:16px}
+button{border:0;border-radius:9px;background:#1769e0;color:white;padding:11px 15px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
 .full{width:100%}
 .hidden{display:none!important}
-.small{font-size:13px;color:#666}
-#status{padding:12px;text-align:center;overflow-wrap:anywhere;color:#1877f2}
-.friend-item{display:block;width:100%;text-align:left;padding:15px;background:#f1f5ff;color:#222;border:1px solid #e2e8ff}
-#messages{height:300px;overflow-y:auto;border:1px solid #eee;padding:10px;border-radius:10px;display:flex;flex-direction:column;gap:8px}
-.message{background:#e8f0ff;padding:10px;border-radius:10px;max-width:85%;overflow-wrap:anywhere}
-.my-message{background:#d8f8df;align-self:flex-end}
+.small{font-size:13px;color:#687080}
+#status{padding:10px;text-align:center;overflow-wrap:anywhere;color:#1769e0}
+.friend-item{display:block;width:100%;text-align:left;margin:7px 0;background:#edf3ff;color:#202435}
+#messages{height:300px;overflow:auto;border:1px solid #e3e6ed;padding:10px;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.message{padding:10px;border-radius:12px;max-width:85%;overflow-wrap:anywhere;background:#edf3ff}
+.my-message{align-self:flex-end;background:#d8f7df}
 .friend-message{align-self:flex-start}
+.reel-card{background:#111;color:white;border-radius:15px;margin:15px 0;overflow:hidden;scroll-snap-align:start}
+.reel-video{display:block;width:100%;max-height:72vh;min-height:240px;object-fit:contain;background:#000}
+.reel-info{padding:14px}
+.reel-caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.reel-actions{display:flex;gap:8px;flex-wrap:wrap}
+.reel-actions button{background:#30343d}
+.comment-area{margin-top:12px;padding:10px;background:#20242b;border-radius:10px}
+.comment-list{max-height:160px;overflow:auto}
+.comment-item{padding:7px 2px;border-bottom:1px solid #41454c;overflow-wrap:anywhere;font-size:14px}
+.comment-form{display:flex;gap:7px;margin-top:8px}
+.comment-form input{margin:0;min-width:0;flex:1}
+.comment-form button{flex-shrink:0}
+.upload-box{background:#eff4ff;padding:12px;border-radius:10px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button{flex:1}
 </style>
 </head>
-
 <body>
+
 <header>
 <h1>Friends Hub ❤️</h1>
-<p>Connect with friends</p>
+<p>Connect • Chat • Share Reels</p>
 </header>
 
 <main>
 
 <section id="loginSection" class="card">
 <h2>Login / Sign Up</h2>
-<input id="phoneInput" type="tel" placeholder="+91 Mobile Number">
+<input id="phoneInput" type="tel" placeholder="+91 Mobile Number" autocomplete="tel">
 <div id="recaptcha-container"></div>
 <button id="sendOTPButton" class="full" onclick="sendOTP()">Send OTP</button>
 
 <div id="otpSection" class="hidden">
-<input id="otpInput" type="text" inputmode="numeric" placeholder="Enter OTP">
+<input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP">
 <button class="full" onclick="verifyOTP()">Verify OTP</button>
 </div>
-<p class="small">Phone verification requires SMS and reCAPTCHA.</p>
+<p class="small">Enter your phone number with country code. SMS verification may incur carrier charges.</p>
 </section>
 
 <section id="profileSection" class="card hidden">
-<h2>Create Your Profile</h2>
-<input id="profileName" placeholder="Enter your name">
+<h2>Create your profile</h2>
+<input id="profileName" maxlength="40" placeholder="Enter your name">
 <button class="full" onclick="saveProfile()">Continue</button>
 </section>
 
 <section id="appSection" class="hidden">
+
+<div class="card">
+<div class="nav">
+<button onclick="showPanel('reelsPanel')">🎬 Reels</button>
+<button onclick="showPanel('friendsPanel')">👥 Friends & Chat</button>
+</div>
+</div>
+
+<section id="reelsPanel">
+<div class="card">
+<h2>🎬 Upload a Reel</h2>
+<div class="upload-box">
+<input id="reelFile" type="file" accept="video/mp4,video/quicktime,video/webm">
+<textarea id="reelCaption" rows="2" maxlength="500" placeholder="Write a caption..."></textarea>
+<button id="uploadButton" class="full" onclick="uploadReel()">Upload Reel</button>
+<p class="small">Video limit: 50 MB. Supported formats: MP4, MOV, WEBM.</p>
+</div>
+<p id="reelStatus" class="small"></p>
+</div>
+<div id="reelsFeed"><div class="card">Loading Reels...</div></div>
+</section>
+
+<section id="friendsPanel" class="hidden">
 <div class="card">
 <h2>Friends 👥</h2>
 <div id="friendsList">Loading friends...</div>
 </div>
-
 <div id="chatBox" class="card hidden">
 <h2 id="chatTitle">Chat</h2>
 <div id="messages"></div>
-<input id="messageInput" placeholder="Type a message...">
+<input id="messageInput" maxlength="2000" placeholder="Type a message...">
 <button id="sendButton" onclick="sendMessage()">Send</button>
-<button onclick="closeChat()" style="background:#777">Back</button>
-</div>
-
-<div class="card">
-<button onclick="logout()" style="background:#dc3545">Logout</button>
+<button onclick="closeChat()" style="background:#747b88">Close chat</button>
 </div>
 </section>
 
+<div class="card">
+<button onclick="logout()" style="background:#d93648">Logout</button>
+</div>
+
+</section>
 <p id="status">Welcome to Friends Hub ❤️</p>
 </main>
 
 <script>
 const firebaseConfig = {
- apiKey: "AIzaSyCUkYQ3Zh1z-krHSXqKjdAh73k5M4L_F84",
- authDomain: "friends-hub-ac5ee.firebaseapp.com",
- projectId: "friends-hub-ac5ee",
- storageBucket: "friends-hub-ac5ee.firebasestorage.app",
- messagingSenderId: "382266604499",
- appId: "1:382266604499:web:479bf9d3cff836d01a0d26"
+  apiKey: "AIzaSyCUkYQ3Zh1z-krHSXqKjdAh73k5M4L_F84",
+  authDomain: "friends-hub-ac5ee.firebaseapp.com",
+  projectId: "friends-hub-ac5ee",
+  storageBucket: "friends-hub-ac5ee.firebasestorage.app",
+  messagingSenderId: "382266604499",
+  appId: "1:382266604499:web:479bf9d3cff836d01a0d26"
 };
 
-let auth,db;
-let confirmationResult=null;
-let verifier=null;
-let currentUser=null;
-let currentChatId=null;
-let currentFriendId=null;
-let messageListener=null;
-let sending=false;
+const CLOUDINARY_NAME = "lut0pj9l";
+const CLOUDINARY_PRESET = "friends_hub_reels";
 
-const $ = id => document.getElementById(id);
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 
-function status(msg){
- $("status").textContent=msg;
+let confirmationResult = null;
+let recaptchaVerifier = null;
+let currentUser = null;
+let currentUserName = "Friend";
+let currentChatId = null;
+let currentFriendId = null;
+let messageListener = null;
+let reelsListener = null;
+let reelSubListeners = [];
+let busySending = false;
+let uploading = false;
+
+const el = id => document.getElementById(id);
+const serverTime = () => firebase.firestore.FieldValue.serverTimestamp();
+
+function setStatus(message) {
+  el("status").textContent = message;
 }
 
-function showError(prefix,error){
- console.error(prefix,error);
- status(prefix+": "+(error.message || error));
+function showError(label, error) {
+  console.error(label, error);
+  setStatus(label + ": " + (error && error.message ? error.message : error));
 }
 
-try{
- firebase.initializeApp(firebaseConfig);
- auth=firebase.auth();
- db=firebase.firestore();
- auth.useDeviceLanguage();
-}catch(e){
- showError("Firebase initialization error",e);
+function showPanel(panelId) {
+  el("reelsPanel").classList.toggle("hidden", panelId !== "reelsPanel");
+  el("friendsPanel").classList.toggle("hidden", panelId !== "friendsPanel");
 }
 
-// PHONE OTP
+// PHONE OTP LOGIN
+async function sendOTP() {
+  if (!auth) return setStatus("Firebase is not ready.");
 
-async function sendOTP(){
- const button=$("sendOTPButton");
- if(!auth){status("Firebase failed to initialize.");return;}
+  const button = el("sendOTPButton");
+  let phone = el("phoneInput").value.trim().replace(/[\s()-]/g, "");
 
- let phone=$("phoneInput").value.trim().replace(/[\s()-]/g,"");
- if(!phone){status("Enter your mobile number.");return;}
- if(!phone.startsWith("+")) phone="+91"+phone;
+  if (!phone) return setStatus("Enter your phone number.");
+  if (!phone.startsWith("+")) phone = "+91" + phone;
 
- if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  status("Enter a valid number with country code.");
-  return;
- }
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+    return setStatus("Enter a valid number with country code.");
+  }
 
- button.disabled=true;
- status("Preparing OTP verification...");
+  button.disabled = true;
+  setStatus("Preparing phone verification...");
 
- try{
-  if(verifier){
-   verifier.clear();
-   verifier=null;
-  }
+  try {
+    if (recaptchaVerifier) {
+      recaptchaVerifier.clear();
+      recaptchaVerifier = null;
+    }
 
-  $("recaptcha-container").innerHTML="";
+    el("recaptcha-container").innerHTML = "";
 
-    verifier=new firebase.auth.RecaptchaVerifier(
-   "recaptcha-container",
-   {
-    size:"normal",
-    callback:function(){
-     status("reCAPTCHA verified. Sending OTP...");
-    },
-    "expired-callback":function(){
-     status("reCAPTCHA expired. Please verify again.");
-    }
-   }
-  );
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+      "recaptcha-container",
+      {
+        size: "normal",
+        callback: () => setStatus("reCAPTCHA verified. Sending OTP...")
+      }
+    );
 
-  await verifier.render();
-  status("Complete the reCAPTCHA, then wait...");
+    await recaptchaVerifier.render();
 
-  confirmationResult=await auth.signInWithPhoneNumber(phone,verifier);
+    confirmationResult = await auth.signInWithPhoneNumber(
+      phone,
+      recaptchaVerifier
+    );
 
-  $("otpSection").classList.remove("hidden");
-  status("OTP sent successfully! Check your SMS.");
+    el("otpSection").classList.remove("hidden");
+    setStatus("OTP sent. Check your SMS.");
 
- }catch(e){
-  showError("OTP Error",e);
-  if(verifier){
-   try{verifier.clear();}catch(x){}
-   verifier=null;
-  }
-  $("recaptcha-container").innerHTML="";
- }finally{
-  button.disabled=false;
- }
+  } catch (error) {
+    showError("OTP error", error);
+
+    if (recaptchaVerifier) {
+      try { recaptchaVerifier.clear(); } catch (_) {}
+      recaptchaVerifier = null;
+    }
+
+    el("recaptcha-container").innerHTML = "";
+
+  } finally {
+    button.disabled = false;
+  }
 }
 
-async function verifyOTP(){
- const otp=$("otpInput").value.trim();
- if(!confirmationResult){status("Please send OTP first.");return;}
- if(!otp){status("Enter the OTP.");return;}
+async function verifyOTP() {
+  const otp = el("otpInput").value.trim();
 
- try{
-  status("Verifying OTP...");
-  await confirmationResult.confirm(otp);
-  confirmationResult=null;
-  status("Login successful!");
- }catch(e){
-  showError("OTP verification error",e);
- }
+  if (!confirmationResult) return setStatus("Tap Send OTP first.");
+  if (!otp) return setStatus("Enter the OTP.");
+
+  try {
+    setStatus("Verifying OTP...");
+    await confirmationResult.confirm(otp);
+    confirmationResult = null;
+    setStatus("Login successful.");
+  } catch (error) {
+    showError("OTP verification failed", error);
+  }
 }
 
-// LOGIN STATE
+// AUTH STATE
+auth.onAuthStateChanged(async user => {
+  currentUser = user;
 
-auth.onAuthStateChanged(async user=>{
- currentUser=user;
+  if (!user) {
+    stopReels();
+    closeChat();
+    el("loginSection").classList.remove("hidden");
+    el("profileSection").classList.add("hidden");
+    el("appSection").classList.add("hidden");
+    return;
+  }
 
- if(!user){
-  $("loginSection").classList.remove("hidden");
-  $("profileSection").classList.add("hidden");
-  $("appSection").classList.add("hidden");
-  return;
- }
+  el("loginSection").classList.add("hidden");
 
- $("loginSection").classList.add("hidden");
+  try {
+    const profile = await db.collection("users").doc(user.uid).get();
 
- try{
-  const doc=await db.collection("users").doc(user.uid).get();
+    if (!profile.exists || !profile.data().name) {
+      el("profileSection").classList.remove("hidden");
+      el("appSection").classList.add("hidden");
+    } else {
+      currentUserName = profile.data().name;
+      el("profileName").value = currentUserName;
+      el("profileSection").classList.add("hidden");
+      el("appSection").classList.remove("hidden");
 
-  if(!doc.exists || !doc.data().name){
-   $("profileSection").classList.remove("hidden");
-   $("appSection").classList.add("hidden");
-  }else{
-   $("profileSection").classList.add("hidden");
-   $("appSection").classList.remove("hidden");
-   await loadFriends();
-  }
- }catch(e){
-  showError("Account error",e);
- }
+      await loadFriends();
+      loadReels();
+    }
+
+  } catch (error) {
+    showError("Account error", error);
+  }
 });
 
 // PROFILE
+async function saveProfile() {
+  if (!currentUser) return;
 
-async function saveProfile(){
- if(!currentUser)return;
+  const name = el("profileName").value.trim();
+  if (!name) return setStatus("Enter your name.");
 
- const name=$("profileName").value.trim();
- if(!name){status("Enter your name.");return;}
+  try {
+    await db.collection("users").doc(currentUser.uid).set({
+      uid: currentUser.uid,
+      name: name,
+      phone: currentUser.phoneNumber || "",
+      createdAt: serverTime()
+    }, { merge: true });
 
- try{
-  await db.collection("users").doc(currentUser.uid).set({
-   uid:currentUser.uid,
-   name:name,
-   phone:currentUser.phoneNumber || "",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
+    currentUserName = name;
 
-  await currentUser.updateProfile({displayName:name});
+    if (currentUser.updateProfile) {
+      await currentUser.updateProfile({ displayName: name });
+    }
 
-  $("profileSection").classList.add("hidden");
-  $("appSection").classList.remove("hidden");
-  await loadFriends();
-  status("Profile saved successfully!");
- }catch(e){
-  showError("Profile error",e);
- }
+    el("profileSection").classList.add("hidden");
+    el("appSection").classList.remove("hidden");
+
+    await loadFriends();
+    loadReels();
+
+    setStatus("Profile saved!");
+
+  } catch (error) {
+    showError("Profile error", error);
+  }
 }
 
-// FRIENDS
+// FRIEND LIST
+async function loadFriends() {
+  if (!currentUser) return;
 
-async function loadFriends(){
- if(!currentUser)return;
+  const list = el("friendsList");
+  list.textContent = "Loading friends...";
 
- const list=$("friendsList");
- list.textContent="Loading friends...";
+  try {
+    const snapshot = await db.collection("users").get();
 
- try{
-  const snapshot=await db.collection("users").get();
-  list.innerHTML="";
-  let count=0;
+    list.innerHTML = "";
+    let count = 0;
 
-  snapshot.forEach(doc=>{
-   if(doc.id===currentUser.uid)return;
+    snapshot.forEach(doc => {
+      if (doc.id === currentUser.uid) return;
 
-   const friend=doc.data();
-   const btn=document.createElement("button");
-   btn.className="friend-item";
-   btn.textContent="👤 "+(friend.name || "Friend");
-   btn.onclick=()=>openChat(doc.id,friend.name || "Friend");
-   list.appendChild(btn);
-   count++;
-  });
+      const friend = doc.data();
+      const button = document.createElement("button");
 
-  if(count===0)list.textContent="No friends yet. Ask someone to sign up!";
- }catch(e){
-  showError("Friends error",e);
- }
+      button.className = "friend-item";
+      button.textContent = "👤 " + (friend.name || "Friend");
+      button.onclick = () => openChat(doc.id, friend.name || "Friend");
+
+      list.appendChild(button);
+      count++;
+    });
+
+    if (!count) {
+      list.textContent = "No other users yet. Ask a friend to sign up!";
+    }
+
+  } catch (error) {
+    showError("Friends error", error);
+  }
 }
 
 // CHAT
+async function openChat(friendId, friendName) {
+  if (!currentUser || friendId === currentUser.uid) return;
 
-async function openChat(friendId,friendName){
- if(!currentUser || friendId===currentUser.uid)return;
+  try {
+    closeChat();
+    currentFriendId = friendId;
 
- try{
-  currentFriendId=friendId;
-  const ids=[currentUser.uid,friendId].sort();
+    const members = [currentUser.uid, friendId].sort();
 
-  const chats=await db.collection("Chats")
-   .where("members","array-contains",currentUser.uid).get();
+    const chats = await db.collection("Chats")
+      .where("members", "array-contains", currentUser.uid)
+      .get();
 
-  const existing=chats.docs.find(doc=>{
-   const members=doc.data().members || [];
-   return members.length===2 &&
-    members.includes(currentUser.uid) &&
-    members.includes(friendId);
-  });
+    const found = chats.docs.find(doc => {
+      const list = doc.data().members || [];
+      return list.length === 2 &&
+        list.includes(currentUser.uid) &&
+        list.includes(friendId);
+    });
 
-  let chatRef;
+    let chatRef;
 
-  if(existing){
-   chatRef=existing.ref;
-  }else{
-   chatRef=db.collection("Chats").doc(ids.join("_"));
-   await chatRef.set({
-    members:ids,
-    lastMessage:"",
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
-  }
+    if (found) {
+      chatRef = found.ref;
+    } else {
+      chatRef = db.collection("Chats").doc(members.join("_"));
 
-  currentChatId=chatRef.id;
-  $("chatTitle").textContent=friendName;
-  $("chatBox").classList.remove("hidden");
+      await chatRef.set({
+        members: members,
+        lastMessage: "",
+        createdAt: serverTime()
+      });
+    }
 
-  if(messageListener){
-   messageListener();
-   messageListener=null;
-  }
+    currentChatId = chatRef.id;
+    el("chatTitle").textContent = "Chat with " + friendName;
+    el("chatBox").classList.remove("hidden");
+    el("messages").innerHTML = "Loading messages...";
 
-  const box=$("messages");
-  box.innerHTML="Loading messages...";
+    messageListener = chatRef.collection("Messages")
+      .orderBy("createdAt", "asc")
+      .onSnapshot(snapshot => {
+        const box = el("messages");
+        box.innerHTML = "";
 
-  messageListener=chatRef.collection("Messages")
-   .orderBy("createdAt","asc")
-   .onSnapshot(snapshot=>{
-    box.innerHTML="";
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          const bubble = document.createElement("div");
 
-    snapshot.forEach(doc=>{
-     const data=doc.data();
-     const bubble=document.createElement("div");
+          bubble.className = "message " +
+            (data.senderId === currentUser.uid
+              ? "my-message"
+              : "friend-message");
 
-     bubble.className="message "+
-      (data.senderId===currentUser.uid?"my-message":"friend-message");
+          bubble.textContent = data.text || "";
+          box.appendChild(bubble);
+        });
 
-     bubble.textContent=data.text || "";
-     box.appendChild(bubble);
-    });
+        box.scrollTop = box.scrollHeight;
 
-    box.scrollTop=box.scrollHeight;
-   },e=>showError("Message error",e));
+      }, error => showError("Message error", error));
 
-  status("Chat opened!");
- }catch(e){
-  showError("Chat error",e);
- }
+    setStatus("Chat opened.");
+
+  } catch (error) {
+    showError("Chat error", error);
+  }
 }
 
-// SEND MESSAGE
+async function sendMessage() {
+  const text = el("messageInput").value.trim();
 
-async function sendMessage(){
- const input=$("messageInput");
- const text=input.value.trim();
+  if (!text) return setStatus("Type a message first.");
 
- if(!text){status("Type a message first.");return;}
- if(!currentUser || !currentChatId || !currentFriendId){
-  status("Open a friend chat first.");return;
- }
- if(sending)return;
+  if (!currentUser || !currentChatId || !currentFriendId) {
+    return setStatus("Open a chat first.");
+  }
 
- sending=true;
- $("sendButton").disabled=true;
+  if (busySending) return;
 
- try{
-  const chatRef=db.collection("Chats").doc(currentChatId);
+  busySending = true;
+  el("sendButton").disabled = true;
 
-  await chatRef.collection("Messages").add({
-   text:text,
-   senderId:currentUser.uid,
-   receiverId:currentFriendId,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
+  try {
+    const chatRef = db.collection("Chats").doc(currentChatId);
 
-  await chatRef.update({
-   lastMessage:text,
-   lastMessageAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
+    await chatRef.collection("Messages").add({
+      text: text,
+      senderId: currentUser.uid,
+      receiverId: currentFriendId,
+      createdAt: serverTime()
+    });
 
-  input.value="";
-  status("Message sent!");
- }catch(e){
-  showError("Send error",e);
- }finally{
-  sending=false;
-  $("sendButton").disabled=false;
- }
+    await chatRef.update({
+      lastMessage: text,
+      lastMessageAt: serverTime()
+    });
+
+    el("messageInput").value = "";
+
+  } catch (error) {
+    showError("Send message error", error);
+
+  } finally {
+    busySending = false;
+    el("sendButton").disabled = false;
+  }
 }
+</script>
 
+<script>
 // CLOSE CHAT
+function closeChat() {
+  if (messageListener) {
+    messageListener();
+    messageListener = null;
+  }
 
-function closeChat(){
- if(messageListener){
-  messageListener();
-  messageListener=null;
- }
- currentChatId=null;
- currentFriendId=null;
- $("chatBox").classList.add("hidden");
- $("messages").innerHTML="";
+  currentChatId = null;
+  currentFriendId = null;
+
+  if (el("chatBox")) {
+    el("chatBox").classList.add("hidden");
+  }
+}
+
+// CLOUDINARY REEL UPLOAD
+async function uploadReel() {
+  if (!currentUser) return setStatus("Please log in first.");
+  if (uploading) return;
+
+  const file = el("reelFile").files[0];
+  const caption = el("reelCaption").value.trim();
+
+  if (!file) {
+    el("reelStatus").textContent = "Choose a video first.";
+    return;
+  }
+
+  if (!file.type.startsWith("video/")) {
+    el("reelStatus").textContent = "Please choose a video file.";
+    return;
+  }
+
+  if (file.size > 50 * 1024 * 1024) {
+    el("reelStatus").textContent = "Video is larger than 50 MB.";
+    return;
+  }
+
+  uploading = true;
+  el("uploadButton").disabled = true;
+  el("reelStatus").textContent = "Uploading video. Please wait...";
+
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", CLOUDINARY_PRESET);
+    form.append("folder", "friends-hub/reels");
+
+    const response = await fetch(
+      "https://api.cloudinary.com/v1_1/" +
+      CLOUDINARY_NAME + "/video/upload",
+      {
+        method: "POST",
+        body: form
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error?.message || "Cloudinary upload failed."
+      );
+    }
+
+    await db.collection("Reels").add({
+      videoUrl: result.secure_url,
+      publicId: result.public_id || "",
+      caption: caption,
+      userId: currentUser.uid,
+      userName: currentUserName,
+      createdAt: serverTime()
+    });
+
+    el("reelFile").value = "";
+    el("reelCaption").value = "";
+    el("reelStatus").textContent = "Reel uploaded successfully!";
+    setStatus("Your Reel is live!");
+
+  } catch (error) {
+    showError("Reel upload error", error);
+    el("reelStatus").textContent = "Upload failed: " + error.message;
+
+  } finally {
+    uploading = false;
+    el("uploadButton").disabled = false;
+  }
+}
+
+// REELS FEED
+function clearReelSubListeners() {
+  reelSubListeners.forEach(unsubscribe => {
+    try {
+      unsubscribe();
+    } catch (_) {}
+  });
+
+  reelSubListeners = [];
+}
+
+function stopReels() {
+  if (reelsListener) {
+    reelsListener();
+    reelsListener = null;
+  }
+
+  clearReelSubListeners();
+}
+
+function loadReels() {
+  if (!currentUser) return;
+
+  stopReels();
+
+  const feed = el("reelsFeed");
+  feed.innerHTML = '<div class="card">Loading Reels...</div>';
+
+  reelsListener = db.collection("Reels")
+    .orderBy("createdAt", "desc")
+    .onSnapshot(snapshot => {
+      clearReelSubListeners();
+      feed.innerHTML = "";
+
+      if (snapshot.empty) {
+        feed.innerHTML =
+          '<div class="card">No Reels yet. Upload the first video! ❤️</div>';
+        return;
+      }
+
+      snapshot.forEach(doc => renderReel(doc, feed));
+
+    }, error => {
+      showError("Reels feed error", error);
+      feed.innerHTML =
+        '<div class="card">Could not load Reels. Check Firestore rules and connection.</div>';
+    });
+}
+
+// DISPLAY EACH REEL
+function renderReel(doc, feed) {
+  const reel = doc.data();
+  const reelId = doc.id;
+
+  const card = document.createElement("article");
+  card.className = "reel-card";
+
+  const video = document.createElement("video");
+  video.className = "reel-video";
+  video.src = reel.videoUrl || "";
+  video.controls = true;
+  video.loop = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+
+  card.appendChild(video);
+
+  const info = document.createElement("div");
+  info.className = "reel-info";
+
+  const author = document.createElement("strong");
+  author.textContent = "@" + (reel.userName || "Friend");
+
+  const caption = document.createElement("p");
+  caption.className = "reel-caption";
+  caption.textContent = reel.caption || "";
+
+  const actions = document.createElement("div");
+  actions.className = "reel-actions";
+
+  const likeButton = document.createElement("button");
+  likeButton.textContent = "❤️ Like";
+
+  const likeCount = document.createElement("span");
+  likeCount.textContent = "0 likes";
+  likeCount.style.alignSelf = "center";
+
+  actions.append(likeButton, likeCount);
+
+  const comments = document.createElement("div");
+  comments.className = "comment-area";
+
+  const heading = document.createElement("strong");
+  heading.textContent = "Comments";
+
+  const commentList = document.createElement("div");
+  commentList.className = "comment-list";
+
+  const commentForm = document.createElement("div");
+  commentForm.className = "comment-form";
+
+  const commentInput = document.createElement("input");
+  commentInput.placeholder = "Write a comment...";
+  commentInput.maxLength = 500;
+
+  const commentButton = document.createElement("button");
+  commentButton.textContent = "Send";
+
+  commentForm.append(commentInput, commentButton);
+  comments.append(heading, commentList, commentForm);
+
+  info.append(author, caption, actions, comments);
+  card.appendChild(info);
+  feed.appendChild(card);
+
+  // LIKE SYSTEM
+  const likesRef = db.collection("Reels")
+    .doc(reelId).collection("Likes");
+
+  const likeUnsub = likesRef.onSnapshot(snapshot => {
+    likeCount.textContent =
+      snapshot.size + (snapshot.size === 1 ? " like" : " likes");
+
+    const liked = snapshot.docs.some(
+      item => item.id === currentUser.uid
+    );
+
+    likeButton.textContent = liked ? "💗 Liked" : "❤️ Like";
+
+  }, error => console.warn("Likes listener:", error));
+
+  reelSubListeners.push(likeUnsub);
+
+  likeButton.onclick = async () => {
+    if (!currentUser) return;
+
+    likeButton.disabled = true;
+
+    try {
+      const myLike = likesRef.doc(currentUser.uid);
+      const existing = await myLike.get();
+
+      if (existing.exists) {
+        await myLike.delete();
+      } else {
+        await myLike.set({
+          userId: currentUser.uid,
+          createdAt: serverTime()
+        });
+      }
+
+    } catch (error) {
+      showError("Like error", error);
+
+    } finally {
+      likeButton.disabled = false;
+    }
+  };
+
+  // COMMENT SYSTEM
+  const commentsRef = db.collection("Reels")
+    .doc(reelId).collection("Comments");
+
+  const commentsUnsub = commentsRef
+    .orderBy("createdAt", "asc")
+    .limit(50)
+    .onSnapshot(snapshot => {
+      commentList.innerHTML = "";
+
+      snapshot.forEach(commentDoc => {
+        const data = commentDoc.data();
+
+        const item = document.createElement("div");
+        item.className = "comment-item";
+
+        const name = document.createElement("strong");
+        name.textContent = (data.userName || "Friend") + ": ";
+
+        const body = document.createElement("span");
+        body.textContent = data.text || "";
+
+        item.append(name, body);
+        commentList.appendChild(item);
+      });
+
+      if (snapshot.empty) {
+        commentList.textContent = "No comments yet.";
+      }
+
+      commentList.scrollTop = commentList.scrollHeight;
+
+    }, error => console.warn("Comments listener:", error));
+
+  reelSubListeners.push(commentsUnsub);
+
+  async function sendComment() {
+    const text = commentInput.value.trim();
+
+    if (!text || !currentUser) return;
+
+    commentButton.disabled = true;
+
+    try {
+      await commentsRef.add({
+        userId: currentUser.uid,
+        userName: currentUserName,
+        text: text,
+        createdAt: serverTime()
+      });
+
+      commentInput.value = "";
+
+    } catch (error) {
+      showError("Comment error", error);
+
+    } finally {
+      commentButton.disabled = false;
+    }
+  }
+
+  commentButton.onclick = sendComment;
+
+  commentInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      sendComment();
+    }
+  });
 }
 
 // LOGOUT
+async function logout() {
+  stopReels();
+  closeChat();
 
-async function logout(){
- try{
-  closeChat();
-  await auth.signOut();
-  status("Logged out successfully!");
- }catch(e){
-  showError("Logout error",e);
- }
+  try {
+    await auth.signOut();
+    setStatus("Logged out.");
+
+  } catch (error) {
+    showError("Logout error", error);
+  }
 }
 
-$("messageInput").addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
+// ENTER KEY TO SEND CHAT MESSAGE
+el("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
 });
-
 </script>
 </body>
 </html>
-  
