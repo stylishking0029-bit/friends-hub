@@ -3,65 +3,72 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Friends Hub</title>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;font-family:Arial,sans-serif;
-  background:linear-gradient(135deg,#e8f0ff,#f5eaff);
-  min-height:100vh;display:flex;align-items:center;
-  justify-content:center;padding:20px;
-}
-.card{
-  background:white;width:100%;max-width:390px;
-  padding:28px;border-radius:20px;
-  box-shadow:0 8px 30px #0002;text-align:center;
-}
-h1{color:#1877f2;margin-bottom:5px}
-p{color:#666}
-input{
-  width:100%;padding:14px;margin:10px 0;
-  border:1px solid #ccc;border-radius:9px;font-size:16px;
-}
-button{
-  width:100%;padding:14px;margin-top:12px;
-  background:#1877f2;color:white;border:0;
-  border-radius:9px;font-size:16px;font-weight:bold;
-}
-#message{font-size:14px;margin-top:15px}
+body{margin:0;font-family:Arial;background:#eef2ff;color:#222}
+header{background:#1877f2;color:white;padding:18px;text-align:center}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:white;padding:20px;border-radius:15px;margin:15px 0;box-shadow:0 3px 12px #0001}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{background:#1877f2;color:white;border:0;padding:12px 18px;border-radius:8px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5}
+.user{padding:14px;border-bottom:1px solid #eee;cursor:pointer}
+.user:active{background:#eef2ff}
+#messages{height:300px;overflow-y:auto;border:1px solid #eee;padding:10px;border-radius:10px}
+.msg{background:#e8f0ff;padding:10px;margin:8px 0;border-radius:10px;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#d8f8df;margin-left:auto}
 .hidden{display:none}
+.small{font-size:13px;color:#666}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>Friends Hub ❤️</h1>
-  <p>Connect with friends</p>
-
-  <div id="login">
-    <input id="name" placeholder="Your full name">
-    <input id="phone" type="tel" placeholder="+91 Mobile number">
-    <div id="recaptcha-container"></div>
-    <button id="sendBtn" onclick="sendOTP()">Send OTP</button>
-  </div>
-
-  <div id="verify" class="hidden">
-    <p>Enter the OTP sent to your phone</p>
-    <input id="otp" type="number" placeholder="Enter 6 digit OTP">
-    <button onclick="verifyOTP()">Verify OTP</button>
-  </div>
-
-  <div id="welcome" class="hidden">
-    <h2>Welcome to Friends Hub!</h2>
-    <p id="userName"></p>
-    <p>Login successful ❤️</p>
-    <button onclick="logout()">Logout</button>
-  </div>
-
-  <p id="message"></p>
+<header>
+<h1>Friends Hub ❤️</h1>
+<p>Connect with friends</p>
+</header>
+<main>
+<section id="login" class="card">
+<h2>Login / Sign up</h2>
+<input id="name" placeholder="Your full name">
+<input id="phone" type="tel" placeholder="+91 Mobile number">
+<div id="recaptcha-container"></div>
+<button id="sendBtn" onclick="sendOTP()">Send OTP</button>
+<div id="verify" class="hidden">
+<input id="otp" inputmode="numeric" placeholder="Enter OTP">
+<button onclick="verifyOTP()">Verify OTP</button>
 </div>
+</section>
+
+<section id="profileSetup" class="card hidden">
+<h2>Your name</h2>
+<input id="newName" placeholder="Enter your name">
+<button onclick="saveProfile()">Continue</button>
+</section>
+
+<section id="home" class="hidden">
+<div class="card">
+<h2>Friends</h2>
+<p class="small">Choose a friend to start chatting.</p>
+<div id="friends">Loading friends...</div>
+</div>
+<div id="chatBox" class="card hidden">
+<h2 id="chatTitle">Chat</h2>
+<div id="messages"></div>
+<input id="messageInput" placeholder="Type a message">
+<button onclick="sendMessage()">Send</button>
+<button onclick="closeChat()" style="background:#777">Back</button>
+</div>
+<div class="card">
+<button onclick="logout()">Logout</button>
+</div>
+</section>
+<p id="status"></p>
+</main>
 
 <script>
 const firebaseConfig = {
@@ -75,93 +82,177 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+const db = firebase.firestore();
 
-let confirmationResult;
-let recaptchaVerifier;
+let confirmationResult = null;
+let verifier = null;
+let currentUser = null;
+let currentChatId = null;
+let messageListener = null;
 
-function showMessage(text){
-  document.getElementById("message").textContent=text;
+function status(text){
+  document.getElementById("status").textContent = text;
 }
 
 async function sendOTP(){
-  const name=document.getElementById("name").value.trim();
-  let phone=document.getElementById("phone").value.trim();
-
-  if(!name || !phone){
-    showMessage("Enter your name and mobile number.");
-    return;
-  }
-
-  if(!phone.startsWith("+")){
-    phone="+91"+phone;
-  }
+  let phone = document.getElementById("phone").value.trim();
+  if(!phone){status("Enter your phone number.");return;}
+  if(!phone.startsWith("+")) phone = "+91" + phone;
 
   try{
-    document.getElementById("sendBtn").disabled=true;
-    showMessage("Please wait...");
-
-    if(!recaptchaVerifier){
-      recaptchaVerifier=new firebase.auth.RecaptchaVerifier(
+    document.getElementById("sendBtn").disabled = true;
+    status("Checking security...");
+    if(!verifier){
+      verifier = new firebase.auth.RecaptchaVerifier(
         "recaptcha-container",{size:"normal"}
       );
-      await recaptchaVerifier.render();
+      await verifier.render();
     }
-
-    confirmationResult=await auth.signInWithPhoneNumber(
-      phone,recaptchaVerifier
-    );
-
-    document.getElementById("login").classList.add("hidden");
+    confirmationResult = await auth.signInWithPhoneNumber(phone,verifier);
     document.getElementById("verify").classList.remove("hidden");
-    showMessage("OTP sent successfully!");
-  }catch(error){
-    showMessage(error.message);
-    document.getElementById("sendBtn").disabled=false;
-    if(recaptchaVerifier){
-      recaptchaVerifier.clear();
-      recaptchaVerifier=null;
-    }
+    status("OTP sent. Enter the code.");
+  }catch(e){
+    status(e.message);
+    document.getElementById("sendBtn").disabled = false;
+    if(verifier){verifier.clear();verifier=null;}
   }
 }
 
 async function verifyOTP(){
-  const code=document.getElementById("otp").value.trim();
-  const name=document.getElementById("name").value.trim();
+  const code = document.getElementById("otp").value.trim();
+  try{
+    if(!confirmationResult) throw new Error("Request an OTP first.");
+    await confirmationResult.confirm(code);
+    status("Login successful!");
+  }catch(e){status(e.message);}
+}
 
-  if(!code){
-    showMessage("Enter OTP.");
+auth.onAuthStateChanged(async user=>{
+  if(!user){
+    currentUser = null;
+    document.getElementById("login").classList.remove("hidden");
+    document.getElementById("home").classList.add("hidden");
     return;
   }
 
-  try{
-    showMessage("Verifying...");
-    const result=await confirmationResult.confirm(code);
-    await result.user.updateProfile({displayName:name});
+  currentUser = user;
+  document.getElementById("login").classList.add("hidden");
 
-    document.getElementById("verify").classList.add("hidden");
-    document.getElementById("welcome").classList.remove("hidden");
-    document.getElementById("userName").textContent=
-      "Hello, "+name+"!";
-    showMessage("Login successful!");
-  }catch(error){
-    showMessage("OTP incorrect or expired. Try again.");
-  }
+  try{
+    const doc = await db.collection("users").doc(user.uid).get();
+    if(!doc.exists){
+      document.getElementById("profileSetup").classList.remove("hidden");
+      document.getElementById("home").classList.add("hidden");
+    }else{
+      document.getElementById("profileSetup").classList.add("hidden");
+      document.getElementById("home").classList.remove("hidden");
+      loadFriends();
+    }
+  }catch(e){status("Database error: " + e.message);}
+});
+
+async function saveProfile(){
+  const name = document.getElementById("newName").value.trim();
+  if(!name){status("Enter your name.");return;}
+  try{
+    await db.collection("users").doc(currentUser.uid).set({
+      uid:currentUser.uid,
+      name:name,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await currentUser.updateProfile({displayName:name});
+    document.getElementById("profileSetup").classList.add("hidden");
+    document.getElementById("home").classList.remove("hidden");
+    loadFriends();
+  }catch(e){status("Could not save profile: " + e.message);}
+}
+
+async function loadFriends(){
+  const list = document.getElementById("friends");
+  list.textContent = "Loading friends...";
+  try{
+    const snapshot = await db.collection("users").get();
+    list.innerHTML = "";
+    let count = 0;
+    snapshot.forEach(doc=>{
+      const friend = doc.data();
+      if(doc.id === currentUser.uid) return;
+      count++;
+      const item = document.createElement("div");
+      item.className = "user";
+      item.textContent = friend.name || "Friend";
+      item.onclick = ()=>openChat(doc.id,friend.name || "Friend");
+      list.appendChild(item);
+    });
+    if(count===0) list.textContent = "No friends yet. Ask someone to sign up!";
+  }catch(e){list.textContent = "Could not load friends: " + e.message;}
+}
+
+async function openChat(friendId,friendName){
+  const ids = [currentUser.uid,friendId].sort();
+  currentChatId = ids.join("_");
+  document.getElementById("chatTitle").textContent = friendName;
+  document.getElementById("chatBox").classList.remove("hidden");
+
+  try{
+    const chatRef = db.collection("chats").doc(currentChatId);
+    const chatDoc = await chatRef.get();
+    if(!chatDoc.exists){
+      await chatRef.set({
+        members:ids,
+        lastMessage:"",
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+    if(messageListener) messageListener();
+    messageListener = db.collection("chats").doc(currentChatId)
+      .collection("messages").orderBy("createdAt")
+      .onSnapshot(snapshot=>{
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+        snapshot.forEach(doc=>{
+          const data = doc.data();
+          const bubble = document.createElement("div");
+          bubble.className = "msg" +
+            (data.senderId===currentUser.uid ? " mine" : "");
+          bubble.textContent = data.text || "";
+          box.appendChild(bubble);
+        });
+        box.scrollTop = box.scrollHeight;
+      },e=>status("Message error: " + e.message));
+  }catch(e){status("Could not open chat: " + e.message);}
+}
+
+async function sendMessage(){
+  const input = document.getElementById("messageInput");
+  const text = input.value.trim();
+  if(!text || !currentChatId) return;
+  try{
+    const chatRef = db.collection("chats").doc(currentChatId);
+    await chatRef.collection("messages").add({
+      text:text,
+      senderId:currentUser.uid,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await chatRef.update({
+      lastMessage:text,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    input.value = "";
+  }catch(e){status("Could not send: " + e.message);}
+}
+
+function closeChat(){
+  if(messageListener){messageListener();messageListener=null;}
+  currentChatId = null;
+  document.getElementById("chatBox").classList.add("hidden");
 }
 
 async function logout(){
+  closeChat();
   await auth.signOut();
   location.reload();
 }
-
-auth.onAuthStateChanged(user=>{
-  if(user){
-    document.getElementById("login").classList.add("hidden");
-    document.getElementById("verify").classList.add("hidden");
-    document.getElementById("welcome").classList.remove("hidden");
-    document.getElementById("userName").textContent=
-      "Hello, "+(user.displayName || "Friend")+"!";
-  }
-});
 </script>
 </body>
 </html>
