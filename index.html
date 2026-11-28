@@ -196,17 +196,17 @@ async function openChat(friendId,friendName){
 
   try{
     const chatRef = db.collection("Chats").doc(currentChatId);
-    const chatDoc = await chatRef.get();
-    if(!chatDoc.exists){
-      await chatRef.set({
-        members:ids,
-        lastMessage:"",
-        createdAt:firebase.firestore.FieldValue.serverTimestamp()
-      });
-    }
+
+    await chatRef.set({
+      members: ids,
+      lastMessage: "",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, {merge:true});
+
     if(messageListener) messageListener();
-    messageListener = db.collection("Chats").doc(currentChatId)
-      .collection("messages").orderBy("createdAt")
+
+    messageListener = chatRef.collection("messages")
+      .orderBy("createdAt")
       .onSnapshot(snapshot=>{
         const box = document.getElementById("messages");
         box.innerHTML = "";
@@ -220,39 +220,9 @@ async function openChat(friendId,friendName){
         });
         box.scrollTop = box.scrollHeight;
       },e=>status("Message error: " + e.message));
-  }catch(e){status("Could not open chat: " + e.message);}
-}
 
-async function sendMessage(){
-  const input = document.getElementById("messageInput");
-  const text = input.value.trim();
-  if(!text || !currentChatId) return;
-  try{
-    const chatRef = db.collection("Chats").doc(currentChatId);
-    await chatRef.collection("messages").add({
-      text:text,
-      senderId:currentUser.uid,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    await chatRef.update({
-      lastMessage:text,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    input.value = "";
-  }catch(e){status("Could not send: " + e.message);}
+  }catch(e){
+    status("Could not open chat: " + e.message);
+  }
 }
-
-function closeChat(){
-  if(messageListener){messageListener();messageListener=null;}
-  currentChatId = null;
-  document.getElementById("chatBox").classList.add("hidden");
-}
-
-async function logout(){
-  closeChat();
-  await auth.signOut();
-  location.reload();
-}
-</script>
-</body>
-</html>
+  
