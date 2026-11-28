@@ -1,228 +1,580 @@
+<!DOCTYPE html>  <html lang="en">    <head>    
+<meta charset="UTF-8">    
+<meta name="viewport" content="width=device-width, initial-scale=1">    
+<title>Friends Hub ❤️</title>  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>  <style>    
+* {    
+  box-sizing: border-box;    
+}    body {
+margin: 0;
+font-family: Arial, sans-serif;
+background: #eef2ff;
+color: #222;
+}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Friends Hub</title>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#eef2ff;color:#222}
-header{background:#1877f2;color:white;padding:18px;text-align:center}
-main{max-width:650px;margin:auto;padding:15px}
-.card{background:white;padding:20px;border-radius:15px;margin:15px 0;box-shadow:0 3px 12px #0001}
-input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{background:#1877f2;color:white;border:0;padding:12px 18px;border-radius:8px;font-size:15px;cursor:pointer}
-button:disabled{opacity:.5}
-.user{padding:14px;border-bottom:1px solid #eee;cursor:pointer}
-.user:active{background:#eef2ff}
-#messages{height:300px;overflow-y:auto;border:1px solid #eee;padding:10px;border-radius:10px}
-.msg{background:#e8f0ff;padding:10px;margin:8px 0;border-radius:10px;max-width:85%;overflow-wrap:anywhere}
-.mine{background:#d8f8df;margin-left:auto}
-.hidden{display:none}
-.small{font-size:13px;color:#666}
-</style>
-</head>
-<body>
-<header>
-<h1>Friends Hub ❤️</h1>
-<p>Connect with friends</p>
-</header>
-<main>
-<section id="login" class="card">
-<h2>Login / Sign up</h2>
-<input id="name" placeholder="Your full name">
-<input id="phone" type="tel" placeholder="+91 Mobile number">
-<div id="recaptcha-container"></div>
-<button id="sendBtn" onclick="sendOTP()">Send OTP</button>
-<div id="verify" class="hidden">
-<input id="otp" inputmode="numeric" placeholder="Enter OTP">
-<button onclick="verifyOTP()">Verify OTP</button>
-</div>
-</section>
+header {
+background: #1877f2;
+color: white;
+padding: 20px;
+text-align: center;
+}
 
-<section id="profileSetup" class="card hidden">
-<h2>Your name</h2>
-<input id="newName" placeholder="Enter your name">
-<button onclick="saveProfile()">Continue</button>
-</section>
+header h1 {
+margin: 0;
+}
 
-<section id="home" class="hidden">
-<div class="card">
-<h2>Friends</h2>
-<p class="small">Choose a friend to start chatting.</p>
-<div id="friends">Loading friends...</div>
-</div>
-<div id="chatBox" class="card hidden">
-<h2 id="chatTitle">Chat</h2>
-<div id="messages"></div>
-<input id="messageInput" placeholder="Type a message">
-<button onclick="sendMessage()">Send</button>
-<button onclick="closeChat()" style="background:#777">Back</button>
-</div>
-<div class="card">
-<button onclick="logout()">Logout</button>
-</div>
-</section>
-<p id="status"></p>
-</main>
+main {
+max-width: 650px;
+margin: auto;
+padding: 15px;
+}
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCUkYQ3Zh1z-krHSXqKjdAh73k5M4L_F84",
-  authDomain: "friends-hub-ac5ee.firebaseapp.com",
-  projectId: "friends-hub-ac5ee",
-  storageBucket: "friends-hub-ac5ee.firebasestorage.app",
-  messagingSenderId: "382266604499",
-  appId: "1:382266604499:web:479bf9d3cff836d01a0d26"
+.card {
+background: white;
+padding: 20px;
+border-radius: 15px;
+margin: 15px 0;
+box-shadow: 0 3px 12px #0001;
+}
+
+input {
+width: 100%;
+padding: 13px;
+margin: 8px 0;
+border: 1px solid #ccc;
+border-radius: 8px;
+font-size: 16px;
+}
+
+button {
+background: #1877f2;
+color: white;
+border: 0;
+padding: 12px 18px;
+border-radius: 8px;
+font-size: 15px;
+cursor: pointer;
+margin: 5px 0;
+}
+
+button:disabled {
+opacity: 0.5;
+}
+
+.full-button {
+width: 100%;
+}
+
+.hidden {
+display: none !important;
+}
+
+.small {
+font-size: 13px;
+color: #666;
+}
+
+#friendsList {
+margin-top: 12px;
+}
+
+.friend-item {
+display: block;
+width: 100%;
+text-align: left;
+padding: 15px;
+margin: 8px 0;
+background: #f1f5ff;
+color: #222;
+border: 1px solid #e2e8ff;
+}
+
+#chatBox {
+margin-top: 15px;
+}
+
+#messages {
+height: 300px;
+overflow-y: auto;
+border: 1px solid #eee;
+padding: 10px;
+border-radius: 10px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+
+.message {
+background: #e8f0ff;
+padding: 10px;
+border-radius: 10px;
+max-width: 85%;
+overflow-wrap: anywhere;
+}
+
+.my-message {
+background: #d8f8df;
+align-self: flex-end;
+}
+
+.friend-message {
+align-self: flex-start;
+}
+
+#status {
+text-align: center;
+color: #1877f2;
+overflow-wrap: anywhere;
+}
+</style>  </head>  <body>  <header>
+
+  <h1>Friends Hub ❤️</h1>    
+  <p>Connect with friends</p>    
+</header>  <main>  <section id="loginSection" class="card">    
+  <h2>Login / Sign Up</h2>  <input  
+id="phoneInput"  
+type="tel"  
+placeholder="+91 Mobile Number"  > 
+
+  <div id="recaptcha-container"></div>  <button  
+id="sendOTPButton"  
+class="full-button"  
+onclick="sendOTP()"  > 
+
+Send OTP
+
+</button>    <div id="otpSection" class="hidden">
+<input    
+id="otpInput"    
+type="text"    
+inputmode="numeric"    
+placeholder="Enter OTP"    
+>  <button class="full-button" onclick="verifyOTP()">
+Verify OTP
+</button>
+
+  </div>    <p class="small">    
+    Phone verification may send an SMS message.    
+  </p>    
+</section>  <section id="profileSection" class="card hidden">    
+  <h2>Create Your Profile</h2>  <input  
+id="profileName"  
+type="text"  
+placeholder="Enter your name"  > 
+
+  <button class="full-button" onclick="saveProfile()">    
+    Continue    
+  </button>    
+</section>  <section id="appSection" class="hidden">    <div class="card">    
+    <h2>Friends 👥</h2>    
+    <p class="small">Choose a friend to start chatting.</p>    
+    <div id="friendsList">Loading friends...</div>    
+  </div>    <div id="chatBox" class="card hidden">    
+    <h2 id="chatTitle">Chat</h2>  <div id="messages"></div>    <input
+id="messageInput"
+type="text"
+placeholder="Type a message..."
+
+> 
+
+<button
+id="sendButton"
+onclick="sendMessage()"
+
+> 
+
+Send
+</button>
+
+<button
+onclick="closeChat()"
+style="background:#777"
+
+> 
+
+Back
+</button>
+
+  </div>    <div class="card">    
+    <button onclick="logout()" style="background:#dc3545">    
+      Logout    
+    </button>    
+  </div>  </section>  <p id="status"></p>  </main>  <script>    
+// FIREBASE CONFIGURATION    const firebaseConfig = {
+apiKey: "AIzaSyCUkYQ3Zh1z-krHSXqKjdAh73k4M4L_F84",
+authDomain: "friends-hub-ac5ee.firebaseapp.com",
+projectId: "friends-hub-ac5ee",
+storageBucket: "friends-hub-ac5ee.firebasestorage.app",
+messagingSenderId: "382266604499",
+appId: "1:382266604499:web:479bf9d3cff836d01a0d26"
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const auth = firebase.auth();
 const db = firebase.firestore();
+
+// APP VARIABLES
 
 let confirmationResult = null;
 let verifier = null;
 let currentUser = null;
 let currentChatId = null;
+let currentFriendId = null;
 let messageListener = null;
+let sending = false;
 
-function status(text){
-  document.getElementById("status").textContent = text;
+// STATUS MESSAGE
+
+function status(message) {
+document.getElementById("status").textContent = message;
 }
 
-async function sendOTP(){
-  let phone = document.getElementById("phone").value.trim();
-  if(!phone){status("Enter your phone number.");return;}
-  if(!phone.startsWith("+")) phone = "+91" + phone;
+// PART 2 CONTINUES BELOW
 
-  try{
-    document.getElementById("sendBtn").disabled = true;
-    status("Checking security...");
-    if(!verifier){
-      verifier = new firebase.auth.RecaptchaVerifier(
-        "recaptcha-container",{size:"normal"}
-      );
-      await verifier.render();
-    }
-    confirmationResult = await auth.signInWithPhoneNumber(phone,verifier);
-    document.getElementById("verify").classList.remove("hidden");
-    status("OTP sent. Enter the code.");
-  }catch(e){
-    status(e.message);
-    document.getElementById("sendBtn").disabled = false;
-    if(verifier){verifier.clear();verifier=null;}
-  }
+// PART 2 - LOGIN, PROFILE AND FRIENDS
+
+async function sendOTP() {
+let phone = document.getElementById("phoneInput").value.trim();
+
+if (!phone) {
+status("Enter your phone number");
+return;
 }
 
-async function verifyOTP(){
-  const code = document.getElementById("otp").value.trim();
-  try{
-    if(!confirmationResult) throw new Error("Request an OTP first.");
-    await confirmationResult.confirm(code);
-    status("Login successful!");
-  }catch(e){status(e.message);}
+if (!phone.startsWith("+")) {
+phone = "+91" + phone;
 }
 
-auth.onAuthStateChanged(async user=>{
-  if(!user){
-    currentUser = null;
-    document.getElementById("login").classList.remove("hidden");
-    document.getElementById("home").classList.add("hidden");
-    return;
-  }
+try {
+document.getElementById("sendOTPButton").disabled = true;
+status("Sending OTP...");
 
-  currentUser = user;
-  document.getElementById("login").classList.add("hidden");
+if (!verifier) {    
+  verifier = new firebase.auth.RecaptchaVerifier(    
+    "recaptcha-container",    
+    { size: "normal" }    
+  );    
 
-  try{
-    const doc = await db.collection("users").doc(user.uid).get();
-    if(!doc.exists){
-      document.getElementById("profileSetup").classList.remove("hidden");
-      document.getElementById("home").classList.add("hidden");
-    }else{
-      document.getElementById("profileSetup").classList.add("hidden");
-      document.getElementById("home").classList.remove("hidden");
-      loadFriends();
-    }
-  }catch(e){status("Database error: " + e.message);}
+  await verifier.render();    
+}    
+
+confirmationResult = await auth.signInWithPhoneNumber(    
+  phone,    
+  verifier    
+);    
+
+document.getElementById("otpSection").classList.remove("hidden");    
+status("OTP sent successfully!");
+
+} catch (error) {
+status("OTP Error: " + error.message);
+document.getElementById("sendOTPButton").disabled = false;
+
+if (verifier) {    
+  verifier.clear();    
+  verifier = null;    
+}
+
+}
+}
+
+async function verifyOTP() {
+const otp = document.getElementById("otpInput").value.trim();
+
+if (!confirmationResult || !otp) {
+status("Enter OTP first");
+return;
+}
+
+try {
+await confirmationResult.confirm(otp);
+status("Login successful!");
+} catch (error) {
+status("Verification error: " + error.message);
+}
+}
+
+// LOGIN STATE
+
+auth.onAuthStateChanged(async (user) => {
+currentUser = user;
+
+if (!user) {
+document.getElementById("loginSection").classList.remove("hidden");
+document.getElementById("profileSection").classList.add("hidden");
+document.getElementById("appSection").classList.add("hidden");
+return;
+}
+
+document.getElementById("loginSection").classList.add("hidden");
+
+try {
+const profile = await db.collection("users")
+.doc(user.uid).get();
+
+if (!profile.exists || !profile.data().name) {    
+  document.getElementById("profileSection").classList.remove("hidden");    
+  document.getElementById("appSection").classList.add("hidden");    
+} else {    
+  document.getElementById("profileSection").classList.add("hidden");    
+  document.getElementById("appSection").classList.remove("hidden");    
+
+  await loadFriends();    
+}
+
+} catch (error) {
+status("Account error: " + error.message);
+}
 });
 
-async function saveProfile(){
-  const name = document.getElementById("newName").value.trim();
-  if(!name){status("Enter your name.");return;}
-  try{
-    await db.collection("users").doc(currentUser.uid).set({
-      uid:currentUser.uid,
-      name:name,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    await currentUser.updateProfile({displayName:name});
-    document.getElementById("profileSetup").classList.add("hidden");
-    document.getElementById("home").classList.remove("hidden");
-    loadFriends();
-  }catch(e){status("Could not save profile: " + e.message);}
+// SAVE PROFILE
+
+async function saveProfile() {
+if (!currentUser) return;
+
+const name = document.getElementById("profileName")
+.value.trim();
+
+if (!name) {
+status("Enter your name");
+return;
 }
 
-async function loadFriends(){
-  const list = document.getElementById("friends");
-  list.textContent = "Loading friends...";
-  try{
-    const snapshot = await db.collection("users").get();
-    list.innerHTML = "";
-    let count = 0;
-    snapshot.forEach(doc=>{
-      const friend = doc.data();
-      if(doc.id === currentUser.uid) return;
-      count++;
-      const item = document.createElement("div");
-      item.className = "user";
-      item.textContent = friend.name || "Friend";
-      item.onclick = ()=>openChat(doc.id,friend.name || "Friend");
-      list.appendChild(item);
-    });
-    if(count===0) list.textContent = "No friends yet. Ask someone to sign up!";
-  }catch(e){list.textContent = "Could not load friends: " + e.message;}
+try {
+await db.collection("users").doc(currentUser.uid).set({
+uid: currentUser.uid,
+name: name,
+phone: currentUser.phoneNumber || "",
+createdAt: firebase.firestore.FieldValue.serverTimestamp()
+});
+
+await currentUser.updateProfile({    
+  displayName: name    
+});    
+
+document.getElementById("profileSection").classList.add("hidden");    
+document.getElementById("appSection").classList.remove("hidden");    
+
+await loadFriends();    
+
+status("Profile saved successfully!");
+
+} catch (error) {
+status("Profile error: " + error.message);
+}
 }
 
-async function openChat(friendId,friendName){
-  const ids = [currentUser.uid,friendId].sort();
-  currentChatId = ids.join("_");
-  document.getElementById("chatTitle").textContent = friendName;
-  document.getElementById("chatBox").classList.remove("hidden");
+// LOAD FRIENDS
 
-  try{
-    const chatRef = db.collection("Chats").doc(currentChatId);
+async function loadFriends() {
+if (!currentUser) return;
 
-    await chatRef.set({
-      members: ids,
-      lastMessage: "",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, {merge:true});
+const list = document.getElementById("friendsList");
+list.textContent = "Loading friends...";
 
-    if(messageListener) messageListener();
+try {
+const snapshot = await db.collection("users").get();
 
-    messageListener = chatRef.collection("messages")
-      .orderBy("createdAt")
-      .onSnapshot(snapshot=>{
-        const box = document.getElementById("messages");
-        box.innerHTML = "";
-        snapshot.forEach(doc=>{
-          const data = doc.data();
-          const bubble = document.createElement("div");
-          bubble.className = "msg" +
-            (data.senderId===currentUser.uid ? " mine" : "");
-          bubble.textContent = data.text || "";
-          box.appendChild(bubble);
-        });
-        box.scrollTop = box.scrollHeight;
-      },e=>status("Message error: " + e.message));
+list.innerHTML = "";    
 
-  }catch(e){
-    status("Could not open chat: " + e.message);
-  }
+let count = 0;    
+
+snapshot.forEach((doc) => {    
+  if (doc.id === currentUser.uid) return;    
+
+  const friend = doc.data();    
+
+  const button = document.createElement("button");    
+  button.className = "friend-item";    
+  button.textContent = "👤 " + (friend.name || "Friend");    
+
+  button.onclick = () => {    
+    openChat(doc.id, friend.name || "Friend");    
+  };    
+
+  list.appendChild(button);    
+  count++;    
+});    
+
+if (count === 0) {    
+  list.textContent = "No friends yet. Ask someone to sign up!";    
 }
-  
+
+} catch (error) {
+list.textContent = "Friends error: " + error.message;
+}
+}
+
+// OPEN CHAT
+
+async function openChat(friendId, friendName) {
+if (!currentUser || friendId === currentUser.uid) return;
+
+try {
+currentFriendId = friendId;
+
+const ids = [currentUser.uid, friendId].sort();    
+
+const chats = await db.collection("Chats")    
+  .where("members", "array-contains", currentUser.uid)    
+  .get();    
+
+const existing = chats.docs.find((doc) => {    
+  const members = doc.data().members || [];    
+
+  return members.length === 2 &&    
+    members.includes(currentUser.uid) &&    
+    members.includes(friendId);    
+});    
+
+let chatRef;    
+
+if (existing) {    
+  chatRef = existing.ref;    
+} else {    
+  const chatId = ids.join("_");    
+
+  chatRef = db.collection("Chats").doc(chatId);    
+
+  await chatRef.set({    
+    members: ids,    
+    lastMessage: "",    
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()    
+  });    
+}    
+
+currentChatId = chatRef.id;    
+
+document.getElementById("chatTitle").textContent = friendName;    
+document.getElementById("chatBox").classList.remove("hidden");    
+
+if (messageListener) {    
+  messageListener();    
+  messageListener = null;    
+}    
+
+const messagesBox = document.getElementById("messages");    
+messagesBox.innerHTML = "Loading messages...";    
+
+messageListener = chatRef.collection("Messages")    
+  .orderBy("createdAt", "asc")    
+  .onSnapshot((snapshot) => {    
+    messagesBox.innerHTML = "";    
+
+    snapshot.forEach((doc) => {    
+      const data = doc.data();    
+
+      const bubble = document.createElement("div");    
+
+      bubble.className = "message " +    
+        (data.senderId === currentUser.uid    
+          ? "my-message"    
+          : "friend-message");    
+
+      bubble.textContent = data.text || "";    
+
+      messagesBox.appendChild(bubble);    
+    });    
+
+    messagesBox.scrollTop = messagesBox.scrollHeight;    
+  }, (error) => {    
+    status("Message error: " + error.message);    
+  });    
+
+status("Chat opened!");
+
+} catch (error) {
+status("Chat error: " + error.message);
+}
+}
+
+// PART 3 CONTINUES BELOW
+// PART 3 - SEND MESSAGE
+
+async function sendMessage() {
+const input = document.getElementById("messageInput");
+const text = input.value.trim();
+
+if (!text) {
+status("Type a message first");
+return;
+}
+
+if (!currentUser || !currentChatId || !currentFriendId) {
+status("Open a friend chat first");
+return;
+}
+
+if (sending) return;
+
+sending = true;
+
+const button = document.getElementById("sendButton");
+button.disabled = true;
+
+try {
+const chatRef = db.collection("Chats").doc(currentChatId);
+
+const messageRef = chatRef.collection("Messages").doc();  
+
+await messageRef.set({  
+  text: text,  
+  senderId: currentUser.uid,  
+  receiverId: currentFriendId,  
+  createdAt: firebase.firestore.FieldValue.serverTimestamp()  
+});  
+
+await chatRef.update({  
+  lastMessage: text,  
+  lastMessageAt: firebase.firestore.FieldValue.serverTimestamp()  
+});  
+
+input.value = "";  
+status("Message sent successfully!");
+
+} catch (error) {
+status("Send error: " + error.message);
+} finally {
+sending = false;
+button.disabled = false;
+}
+}
+
+// CLOSE CHAT
+
+function closeChat() {
+if (messageListener) {
+messageListener();
+messageListener = null;
+}
+
+currentChatId = null;
+currentFriendId = null;
+
+document.getElementById("chatBox").classList.add("hidden");
+document.getElementById("messages").innerHTML = "";
+}
+
+// LOGOUT
+
+async function logout() {
+try {
+closeChat();
+await auth.signOut();
+status("Logged out successfully!");
+} catch (error) {
+status("Logout error: " + error.message);
+}
+}
+
+// ENTER KEY TO SEND MESSAGE
+
+document.getElementById("messageInput").addEventListener("keydown", function(event) {
+if (event.key === "Enter") {
+sendMessage();
+}
+});
+
+</script>  
+</body>  
+</html>  
