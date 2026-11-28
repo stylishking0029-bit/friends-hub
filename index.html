@@ -195,7 +195,7 @@ async function openChat(friendId,friendName){
   document.getElementById("chatBox").classList.remove("hidden");
 
   try{
-    const chatRef = db.collection("chats").doc(currentChatId);
+    const chatRef = db.collection("Chats").doc(currentChatId);
     const chatDoc = await chatRef.get();
     if(!chatDoc.exists){
       await chatRef.set({
@@ -205,7 +205,7 @@ async function openChat(friendId,friendName){
       });
     }
     if(messageListener) messageListener();
-    messageListener = db.collection("chats").doc(currentChatId)
+    messageListener = db.collection("Chats").doc(currentChatId)
       .collection("messages").orderBy("createdAt")
       .onSnapshot(snapshot=>{
         const box = document.getElementById("messages");
@@ -228,7 +228,7 @@ async function sendMessage(){
   const text = input.value.trim();
   if(!text || !currentChatId) return;
   try{
-    const chatRef = db.collection("chats").doc(currentChatId);
+    const chatRef = db.collection("Chats").doc(currentChatId);
     await chatRef.collection("messages").add({
       text:text,
       senderId:currentUser.uid,
