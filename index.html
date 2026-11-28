@@ -413,13 +413,30 @@ bubble.appendChild(textNode);
 
 const time = document.createElement("span");
 time.className = "message-time";
+
 const date = data.createdAt && data.createdAt.toDate
-  ? data.createdAt.toDate() : null;
+  ? data.createdAt.toDate()
+  : null;
+
 time.textContent = date
-  ? date.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})
+  ? date.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    })
   : "";
+
+if (data.senderId === currentUser.uid) {
+  if (data.status === "read") {
+    time.textContent += " 🔴✓✓";
+  } else if (data.status === "delivered") {
+    time.textContent += " ✓✓";
+  } else {
+    time.textContent += " ✓";
+  }
+}
+
 bubble.appendChild(time);
-          box.appendChild(bubble);
+box.appendChild(bubble);
         });
 
         box.scrollTop = box.scrollHeight;
@@ -432,7 +449,6 @@ bubble.appendChild(time);
     showError("Chat error", error);
   }
 }
-
 async function sendMessage() {
   const text = el("messageInput").value.trim();
 
@@ -454,7 +470,8 @@ async function sendMessage() {
       text: text,
       senderId: currentUser.uid,
       receiverId: currentFriendId,
-      createdAt: firebase.firestore.Timestamp.now()
+      createdAt: firebase.firestore.Timestamp.now(),
+      status: "sent"
     });
 
     await chatRef.update({
@@ -472,6 +489,7 @@ async function sendMessage() {
     el("sendButton").disabled = false;
   }
 }
+
 </script>
 
 <script>
@@ -534,7 +552,46 @@ async function uploadReel() {
 
     const result = await response.json();
 
-    if (!response.ok) {
+    if (!respoasync function sendMessage() {
+  const text = el("messageInput").value.trim();
+
+  if (!text) return setStatus("Type a message first.");
+
+  if (!currentUser || !currentChatId || !currentFriendId) {
+    return setStatus("Open a chat first.");
+  }
+
+  if (busySending) return;
+
+  busySending = true;
+  el("sendButton").disabled = true;
+
+  try {
+    const chatRef = db.collection("Chats").doc(currentChatId);
+
+    await chatRef.collection("Messages").add({
+      text: text,
+      senderId: currentUser.uid,
+      receiverId: currentFriendId,
+      createdAt: firebase.firestore.Timestamp.now(),
+      status: "sent"
+    });
+
+    await chatRef.update({
+      lastMessage: text,
+      lastMessageAt: serverTime()
+    });
+
+    el("messageInput").value = "";
+
+  } catch (error) {
+    showError("Send message error", error);
+
+  } finally {
+    busySending = false;
+    el("sendButton").disabled = false;
+  }
+    }nse.ok) {
       throw new Error(
         result.error?.message || "Cloudinary upload failed."
       );
