@@ -434,43 +434,43 @@ bubble.appendChild(time);
 }
 
 async function sendMessage() {
-  const text = el("messageInput").value.trim();
+  const text = el("messageInput").value.trim();
 
-  if (!text) return setStatus("Type a message first.");
+  if (!text) return setStatus("Type a message first.");
 
-  if (!currentUser || !currentChatId || !currentFriendId) {
-    return setStatus("Open a chat first.");
-  }
+  if (!currentUser || !currentChatId || !currentFriendId) {
+    return setStatus("Open a chat first.");
+  }
 
-  if (busySending) return;
+  if (busySending) return;
 
-  busySending = true;
-  el("sendButton").disabled = true;
+  busySending = true;
+  el("sendButton").disabled = true;
 
-  try {
-    const chatRef = db.collection("Chats").doc(currentChatId);
+  try {
+    const chatRef = db.collection("Chats").doc(currentChatId);
 
-    await chatRef.collection("Messages").add({
-      text: text,
-      senderId: currentUser.uid,
-      receiverId: currentFriendId,
-      createdAt: serverTime()
-    });
+    await chatRef.collection("Messages").add({
+      text: text,
+      senderId: currentUser.uid,
+      receiverId: currentFriendId,
+      createdAt: firebase.firestore.Timestamp.now()
+    });
 
-    await chatRef.update({
-      lastMessage: text,
-      lastMessageAt: serverTime()
-    });
+    await chatRef.update({
+      lastMessage: text,
+      lastMessageAt: serverTime()
+    });
 
-    el("messageInput").value = "";
+    el("messageInput").value = "";
 
-  } catch (error) {
-    showError("Send message error", error);
+  } catch (error) {
+    showError("Send message error", error);
 
-  } finally {
-    busySending = false;
-    el("sendButton").disabled = false;
-  }
+  } finally {
+    busySending = false;
+    el("sendButton").disabled = false;
+  }
 }
 </script>
 
