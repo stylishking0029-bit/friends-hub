@@ -552,51 +552,12 @@ async function uploadReel() {
 
     const result = await response.json();
 
-    if (!respoasync function sendMessage() {
-  const text = el("messageInput").value.trim();
-
-  if (!text) return setStatus("Type a message first.");
-
-  if (!currentUser || !currentChatId || !currentFriendId) {
-    return setStatus("Open a chat first.");
-  }
-
-  if (busySending) return;
-
-  busySending = true;
-  el("sendButton").disabled = true;
-
-  try {
-    const chatRef = db.collection("Chats").doc(currentChatId);
-
-    await chatRef.collection("Messages").add({
-      text: text,
-      senderId: currentUser.uid,
-      receiverId: currentFriendId,
-      createdAt: firebase.firestore.Timestamp.now(),
-      status: "sent"
-    });
-
-    await chatRef.update({
-      lastMessage: text,
-      lastMessageAt: serverTime()
-    });
-
-    el("messageInput").value = "";
-
-  } catch (error) {
-    showError("Send message error", error);
-
-  } finally {
-    busySending = false;
-    el("sendButton").disabled = false;
-  }
-    }nse.ok) {
-      throw new Error(
-        result.error?.message || "Cloudinary upload failed."
-      );
-    }
-
+   if (!response.ok) {
+  throw new Error(
+    result.error?.message || "Cloudinary upload failed."
+  );
+   }
+     
     await db.collection("Reels").add({
       videoUrl: result.secure_url,
       publicId: result.public_id || "",
@@ -637,7 +598,7 @@ function stopReels() {
     reelsListener();
     reelsListener = null;
   }
-
+itc
   clearReelSubListeners();
 }
 
