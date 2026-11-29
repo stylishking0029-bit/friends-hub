@@ -9,7 +9,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<style>
 *{box-sizing:border-box}
+
 :root{
   --bg:#09090f;
   --card:#171720;
@@ -19,12 +22,14 @@
   --pink:#ff287f;
   --border:#30303c;
 }
+
 body{
   margin:0;
   background:var(--bg);
   color:var(--text);
   font-family:Arial,sans-serif;
 }
+
 header{
   background:#11111a;
   color:white;
@@ -32,9 +37,12 @@ header{
   text-align:left;
   border-bottom:1px solid var(--border);
 }
+
 header h1{margin:0 0 5px}
 header p{margin:5px 0;color:var(--muted)}
+
 main{max-width:680px;margin:auto;padding:12px}
+
 .card{
   background:var(--card);
   color:var(--text);
@@ -43,6 +51,7 @@ main{max-width:680px;margin:auto;padding:12px}
   margin:12px 0;
   border:1px solid var(--border);
 }
+
 input,textarea{
   width:100%;
   padding:13px;
@@ -53,7 +62,11 @@ input,textarea{
   color:white;
   font-size:16px;
 }
-input::placeholder,textarea::placeholder{color:#9999a8}
+
+input::placeholder,textarea::placeholder{
+  color:#9999a8;
+}
+
 button{
   border:0;
   border-radius:11px;
@@ -63,57 +76,151 @@ button{
   font-size:15px;
   cursor:pointer;
 }
+
 button:disabled{opacity:.5}
 .full{width:100%}
 .hidden{display:none!important}
 .small{font-size:13px;color:var(--muted)}
-#status{padding:10px;text-align:center;color:#ff75ad;overflow-wrap:anywhere}
-.friend-item{
-  display:block;width:100%;text-align:left;
-  margin:7px 0;background:var(--surface);color:white;
+
+#status{
+  padding:10px;
+  text-align:center;
+  color:#ff75ad;
+  overflow-wrap:anywhere;
 }
+
+.friend-item{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:7px 0;
+  background:var(--surface);
+  color:white;
+}
+
 #messages{
-  height:300px;overflow:auto;
+  height:300px;
+  overflow:auto;
   border:1px solid var(--border);
-  padding:10px;border-radius:12px;
-  display:flex;flex-direction:column;gap:8px;
+  padding:10px;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
   background:#101018;
 }
+
 .message{
-  padding:11px;border-radius:14px;
-  max-width:85%;overflow-wrap:anywhere;
-  background:#292938;color:white;
+  padding:11px;
+  border-radius:14px;
+  max-width:85%;
+  overflow-wrap:anywhere;
+  background:#292938;
+  color:white;
 }
-.my-message{align-self:flex-end;background:#8e2460}
-.friend-message{align-self:flex-start;background:#292938}
+
+.my-message{
+  align-self:flex-end;
+  background:#8e2460;
+}
+
+.friend-message{
+  align-self:flex-start;
+  background:#292938;
+}
+
 .message-time{
-  display:block;text-align:right;
-  font-size:11px;color:#e5c9d8;margin-top:6px;
+  display:block;
+  text-align:right;
+  font-size:11px;
+  color:#e5c9d8;
+  margin-top:6px;
 }
+
 .reel-card{
-  background:#171720;color:white;
+  background:#171720;
+  color:white;
   border:1px solid var(--border);
-  border-radius:16px;margin:15px 0;overflow:hidden;
+  border-radius:16px;
+  margin:15px 0;
+  overflow:hidden;
 }
+
 .reel-video{
-  display:block;width:100%;max-height:72vh;
-  min-height:240px;object-fit:contain;background:#000;
+  display:block;
+  width:100%;
+  max-height:72vh;
+  min-height:240px;
+  object-fit:contain;
+  background:#000;
 }
+
 .reel-info{padding:14px}
-.reel-caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
-.reel-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.reel-caption{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin:8px 0;
+}
+
+.reel-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
 .reel-actions button{background:#343444}
-.comment-area{margin-top:12px;padding:10px;background:#22222d;border-radius:10px}
-.comment-list{max-height:160px;overflow:auto}
-.comment-item{padding:7px 2px;border-bottom:1px solid #41414c;overflow-wrap:anywhere;font-size:14px}
-.comment-form{display:flex;gap:7px;margin-top:8px}
-.comment-form input{margin:0;min-width:0;flex:1}
+
+.comment-area{
+  margin-top:12px;
+  padding:10px;
+  background:#22222d;
+  border-radius:10px;
+}
+
+.comment-list{
+  max-height:160px;
+  overflow:auto;
+}
+
+.comment-item{
+  padding:7px 2px;
+  border-bottom:1px solid #41414c;
+  overflow-wrap:anywhere;
+  font-size:14px;
+}
+
+.comment-form{
+  display:flex;
+  gap:7px;
+  margin-top:8px;
+}
+
+.comment-form input{
+  margin:0;
+  min-width:0;
+  flex:1;
+}
+
 .comment-form button{flex-shrink:0}
-.upload-box{background:#22222d;padding:12px;border-radius:12px}
-.nav{display:flex;gap:8px;flex-wrap:wrap}
+
+.upload-box{
+  background:#22222d;
+  padding:12px;
+  border-radius:12px;
+}
+
+.nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
 .nav button{flex:1}
+</style>
 
 </head>
+  
 <body>
 
 <header>
