@@ -30,13 +30,23 @@ body{
   font-family:Arial,sans-serif;
 }
 
-<header class="home-header">
-  <div>
-    <h1>Friends Hub ❤️</h1>
-    <p id="locationLabel">📍 Tamil Nadu</p>
-  </div>
-  <button onclick="openSettings()">⚙️</button>
-</header>
+header{
+  background:#11111a;
+  color:white;
+  padding:17px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+}
+
+header h1{margin:0 0 5px}
+header p{margin:5px 0;color:var(--muted)}
+
+.home-header button{
+  font-size:22px;
+  padding:10px;
+}
 
 main{max-width:680px;margin:auto;padding:12px}
 
